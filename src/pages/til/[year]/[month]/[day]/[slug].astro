@@ -110,6 +110,8 @@ const embedAt = isAgentInbox ? entry.html.indexOf(postLink) : -1
     width: 100%;
     height: 1px;
     border: 0;
+    /* Bluesky uses colorMode for the card. A light iframe canvas keeps its corners transparent. */
+    color-scheme: only light;
     opacity: 0;
     pointer-events: none;
   }
