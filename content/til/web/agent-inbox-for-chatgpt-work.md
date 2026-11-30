@@ -40,4 +40,6 @@ To test unattended delivery, I asked my Conductor agent to make me a surprise an
 
 ![A marbled jade dragon hovering above a dark circular dial engraved with gold contours.](agent-inbox-jade-dragon.png)
 
-[Agent Inbox source](https://github.com/clyons/agent-inbox-til) · [Run the local demo](https://github.com/clyons/agent-inbox-til#try-it-locally)
+Project: [clyons/agent-inbox-til](https://github.com/clyons/agent-inbox-til).
+
+Demo: [run locally](https://github.com/clyons/agent-inbox-til#try-it-locally).
