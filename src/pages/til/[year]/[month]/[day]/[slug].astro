@@ -13,6 +13,11 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props
+const isAgentInbox = entry.slug === 'agent-inbox-for-chatgpt-work'
+const postUrl = 'https://bsky.app/profile/bradfitz.com/post/3n3gexwwpis2y'
+// The standalone Markdown link is also the fallback when the embed cannot load.
+const postLink = `<p><a href="${postUrl}">View the original post on Bluesky</a></p>`
+const embedAt = isAgentInbox ? entry.html.indexOf(postLink) : -1
 ---
 
 <BaseLayout
@@ -34,6 +39,87 @@ const { entry } = Astro.props
       <h1 class="article-title">{entry.title}</h1>
       <p class="lede">{entry.description}</p>
     </header>
-    <div class="prose" set:html={entry.html} />
+    <div class:list={['prose', { 'agent-inbox-prose': isAgentInbox }]}>
+      {embedAt === -1 ? <Fragment set:html={entry.html} /> : <>
+        <Fragment set:html={entry.html.slice(0, embedAt)} />
+        <div class="brad-post" data-pagefind-ignore>
+          <iframe
+            id="agent-inbox-brad-post"
+            data-src="https://embed.bsky.app/embed/did:plc:7r2fy3b4u7mmnhgbdxnflovv/app.bsky.feed.post/3n3gexwwpis2y"
+            title="Brad Fitzpatrick’s post on Bluesky"
+            aria-hidden="true"
+            tabindex="-1"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+          ></iframe>
+          <p><a href={postUrl}>View the original post on Bluesky</a></p>
+        </div>
+        <Fragment set:html={entry.html.slice(embedAt + postLink.length)} />
+      </>}
+    </div>
   </article>
+  {embedAt !== -1 && <script is:inline>
+    (() => {
+      const frame = document.getElementById('agent-inbox-brad-post')
+      if (!(frame instanceof HTMLIFrameElement) || !frame.dataset.src) return
+      const embed = new URL(frame.dataset.src)
+      const root = document.documentElement
+      embed.searchParams.set('id', frame.id)
+
+      window.addEventListener('message', (event) => {
+        if (event.origin !== embed.origin || event.source !== frame.contentWindow || event.data?.id !== frame.id) return
+        const height = event.data.height
+        if (!Number.isFinite(height) || height <= 0 || height > 2000) return
+        frame.style.height = Math.ceil(height) + 'px'
+        frame.removeAttribute('aria-hidden')
+        frame.removeAttribute('tabindex')
+        frame.parentElement.dataset.loaded = ''
+      })
+
+      const updateTheme = () => {
+        const colorMode = root.dataset.theme === 'dark' ? 'dark' : 'light'
+        if (embed.searchParams.get('colorMode') === colorMode) return
+        embed.searchParams.set('colorMode', colorMode)
+        frame.src = embed.href
+      }
+      updateTheme()
+      new MutationObserver(updateTheme).observe(root, { attributeFilter: ['data-theme'] })
+    })()
+  </script>}
 </BaseLayout>
+
+<style>
+  .agent-inbox-prose :global(blockquote) {
+    font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+    line-height: 1.45;
+  }
+
+  .agent-inbox-prose :global(img[src='agent-inbox-jade-dragon.png']) {
+    width: 50%;
+    height: auto;
+  }
+
+  .brad-post {
+    max-width: 600px;
+    margin-bottom: 1.35em;
+  }
+
+  .brad-post iframe {
+    display: block;
+    width: 100%;
+    height: 1px;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .brad-post[data-loaded] iframe {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .brad-post[data-loaded] p {
+    display: none;
+  }
+</style>
