@@ -14,7 +14,9 @@ tags:
 
 I use ChatGPT Work on the phone a fair bit. Sometimes my robot finishes a task and hands me an internal path like `/mnt/data/report.pdf` that leads nowhere. Even when the download works, I often end up emailing or iMessaging the file to myself to get it off my phone and into a real computer.
 
-Brad Fitzpatrick hit the same broken-link problem. He asked ChatGPT Work to install Tailcat and send the files to a `tc…` address. It worked. I already use Tailscale, so I was immediately intrigued. [Brad’s Bluesky post](https://bsky.app/profile/bradfitz.com/post/3n3gexwwpis2y)
+[Brad Fitzpatrick](https://bsky.app/profile/bradfitz.com/post/3n3gexwwpis2y) hit the same broken-link problem. He asked ChatGPT Work to install Tailcat and send the files to a `tc…` address. It worked. I already use Tailscale, so I was immediately intrigued.
+
+[View the original post on Bluesky](https://bsky.app/profile/bradfitz.com/post/3n3gexwwpis2y)
 
 What’s Tailcat in this context?
 
