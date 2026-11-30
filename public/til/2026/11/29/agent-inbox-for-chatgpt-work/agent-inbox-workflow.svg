@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="407" viewBox="0 0 440 407" role="img" aria-labelledby="title description">
+  <title id="title">How Agent Inbox delivers a file</title>
+  <desc id="description">ChatGPT Work uploads a finished file. Cloudflare Access checks sign-in and Cloudflare Tunnel carries the upload to the Mac mini. Tailcat passes the file to the Agent Inbox receiver, which checks it and saves it in iCloud Drive.</desc>
+  <style>
+    svg {
+      color-scheme: light dark;
+      --ink: #201d1a;
+      --detail: #49443e;
+      --arrow: #82786f;
+      --work: #fffdfa;
+      --work-border: #d5cdc4;
+      --edge: #fdefe2;
+      --edge-border: #dcbea3;
+      --edge-ink: #713909;
+      --mac: #eaf0f7;
+      --mac-border: #becddf;
+      --mac-ink: #2c4d70;
+      --drive: #eaf2ea;
+      --drive-border: #baccbf;
+      --drive-ink: #2b5239;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #f8f1e9;
+        --detail: #e0d7ce;
+        --work: #282422;
+        --work-border: #564b42;
+        --edge: #35251b;
+        --edge-border: #735137;
+        --edge-ink: #ffbc87;
+        --mac: #1f2b39;
+        --mac-border: #4d647d;
+        --mac-ink: #c5dafa;
+        --drive: #202e27;
+        --drive-border: #4b6656;
+        --drive-ink: #bce2c8;
+      }
+    }
+    .work { fill: var(--work); stroke: var(--work-border); }
+    .edge { fill: var(--edge); stroke: var(--edge-border); }
+    .mac { fill: var(--mac); stroke: var(--mac-border); }
+    .drive { fill: var(--drive); stroke: var(--drive-border); }
+    .heading { fill: var(--ink); font-size: 21px; font-weight: 650; }
+    .edge-heading { fill: var(--edge-ink); }
+    .mac-heading { fill: var(--mac-ink); }
+    .drive-heading { fill: var(--drive-ink); }
+    .detail { fill: var(--detail); font-size: 15px; }
+    .arrow { fill: none; stroke: var(--arrow); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <rect class="work" x="12" y="8" width="416" height="72" rx="12" />
+  <text class="heading" x="31" y="38">ChatGPT Work</text>
+  <text class="detail" x="31" y="62">Work’s cloud browser uploads the finished file</text>
+
+  <path class="arrow" d="M220 85v14m-4-4 4 4 4-4" />
+
+  <rect class="edge" x="12" y="104" width="416" height="87" rx="12" />
+  <text class="heading edge-heading" x="31" y="134">Cloudflare</text>
+  <text class="detail" x="31" y="158">Access checks my sign-in</text>
+  <text class="detail" x="31" y="178">Tunnel forwards the upload to my Mac</text>
+
+  <path class="arrow" d="M220 196v14m-4-4 4 4 4-4" />
+
+  <rect class="mac" x="12" y="215" width="416" height="88" rx="12" />
+  <text class="heading mac-heading" x="31" y="245">Always-on Mac mini</text>
+  <text class="detail" x="31" y="269">Upload page → Tailcat → Agent Inbox receiver</text>
+  <text class="detail" x="31" y="289">The receiver checks the file</text>
+
+  <path class="arrow" d="M220 308v14m-4-4 4 4 4-4" />
+
+  <rect class="drive" x="12" y="327" width="416" height="72" rx="12" />
+  <text class="heading drive-heading" x="31" y="357">iCloud Drive → Agent Inbox</text>
+  <text class="detail" x="31" y="381">The finished file syncs to my devices</text>
+</svg>
