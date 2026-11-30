@@ -91,8 +91,24 @@ const embedAt = isAgentInbox ? entry.html.indexOf(postLink) : -1
 
 <style>
   .agent-inbox-prose :global(blockquote) {
+    border-color: var(--accent);
+    color: var(--accent-dark);
+    font-size: inherit;
+    white-space: normal;
+  }
+
+  .agent-inbox-prose :global(blockquote > p:last-child) {
+    margin-bottom: 0;
+  }
+
+  .agent-inbox-prose :global(blockquote > p) {
     font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
     line-height: 1.45;
+  }
+
+  .agent-inbox-prose :global(img) {
+    display: block;
+    margin-inline: auto;
   }
 
   .agent-inbox-prose :global(img[src='agent-inbox-jade-dragon.png']) {
@@ -103,6 +119,7 @@ const embedAt = isAgentInbox ? entry.html.indexOf(postLink) : -1
   .brad-post {
     max-width: 600px;
     margin-bottom: 1.35em;
+    margin-inline: auto;
   }
 
   .brad-post iframe {
