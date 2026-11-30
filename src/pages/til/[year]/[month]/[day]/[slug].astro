@@ -116,6 +116,12 @@ const embedAt = isAgentInbox ? entry.html.indexOf(postLink) : -1
     height: auto;
   }
 
+  @media (max-width: 760px) {
+    .agent-inbox-prose :global(img[src='agent-inbox-jade-dragon.png']) {
+      width: 100%;
+    }
+  }
+
   .brad-post {
     max-width: 600px;
     margin-bottom: 1.35em;
