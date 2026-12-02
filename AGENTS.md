@@ -77,6 +77,10 @@ Read the [deployment runbook](docs/operations/deploy.md) before changing deploym
 
 Follow the [content publishing procedure](docs/operations/publish-content.md) for Writing and the common validation/PR/deployment sequence. Retain the content-specific checks below.
 
+## Bluesky Note Publishing
+
+When Ciaran says "slurp my latest bsky post", import his latest eligible top-level Bluesky post as a site Note. Follow the [Bluesky Note publishing runbook](docs/operations/publish-bluesky-note.md), including the poster and playback checks for video.
+
 ## TIL Publishing
 
 When Ciaran says "TIL this", treat it as a publishing operation for `content/til`.
