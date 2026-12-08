@@ -8,6 +8,7 @@ import { sortFoundQuotesByPublicationAndSourceDate } from './found-quotes'
 import { destinationAuditMetadata, type LinkDestinationStatus } from './link-destinations'
 import type { RichTextFacet, RichTextFacetFeature } from './rich-text'
 import { parseLocalNoteMedia } from './note-media'
+import { blueskyPostUriParts } from './bluesky-post-uri'
 
 export { foundQuoteDescription, foundQuoteTitle, resolveFoundQuotes, sortFoundQuotesByPublicationAndSourceDate } from './found-quotes'
 
@@ -66,7 +67,11 @@ export interface TilEntry {
   url: string
 }
 
-export interface LinkEntry {
+type LinkSource =
+  | { source: 'Feedly'; feedlyId: string; feedlyUrl?: string }
+  | { source: 'Bluesky'; blueskyUri: string }
+
+export type LinkEntry = LinkSource & {
   slug: string
   title: string
   description: string
@@ -79,8 +84,6 @@ export interface LinkEntry {
   destinationLastCheckedAt?: string
   sourceTitle?: string
   author?: string
-  feedlyId: string
-  feedlyUrl?: string
   tags: string[]
   mock: boolean
   standardUri?: string
@@ -90,6 +93,11 @@ export interface LinkEntry {
   month: string
   day: string
   url: string
+}
+
+export function linkSourceLabel(entry: LinkEntry): string {
+  if (entry.source === 'Bluesky') return entry.source
+  return entry.sourceTitle ?? new URL(entry.targetUrl).hostname.replace(/^www\./, '')
 }
 
 export interface NoteEntry {
@@ -374,8 +382,19 @@ async function loadLinks(): Promise<LinkEntry[]> {
     if (!['saved', 'published', 'imported'].includes(rawDateSource)) {
       throw new Error(`${source}: dateSource must be saved, published, or imported`)
     }
-    const feedlyId = asString(data.feedlyId)
-    if (!feedlyId) throw new Error(`${source}: feedlyId is required`)
+    const savedFrom = data.source ?? 'Feedly'
+    let provenance: LinkSource
+    if (savedFrom === 'Feedly') {
+      const feedlyId = asString(data.feedlyId)
+      if (!feedlyId) throw new Error(`${source}: feedlyId is required`)
+      provenance = { source: savedFrom, feedlyId, feedlyUrl: optionalHttpUrl(data.feedlyUrl, source, 'feedlyUrl') }
+    } else if (savedFrom === 'Bluesky') {
+      const blueskyUri = requiredString(data.blueskyUri, source, 'blueskyUri')
+      if (!blueskyPostUriParts(blueskyUri)) throw new Error(`${source}: blueskyUri must be a Bluesky post AT URI with a DID`)
+      provenance = { source: savedFrom, blueskyUri }
+    } else {
+      throw new Error(`${source}: source must be Feedly or Bluesky`)
+    }
     const targetUrl = optionalHttpUrl(data.targetUrl, source, 'targetUrl')
     if (!targetUrl) throw new Error(`${source}: targetUrl is required`)
     const destinationAudit = destinationAuditMetadata(data.destinationStatus, data.destinationLastCheckedAt, source)
@@ -393,8 +412,7 @@ async function loadLinks(): Promise<LinkEntry[]> {
         ...destinationAudit,
         sourceTitle: asString(data.sourceTitle) || undefined,
         author: asString(data.author) || undefined,
-        feedlyId,
-        feedlyUrl: optionalHttpUrl(data.feedlyUrl, source, 'feedlyUrl'),
+        ...provenance,
         tags: asArray(data.tags),
         mock: data.mock === true,
         standardUri: asString(data.standardUri) || undefined,
@@ -409,7 +427,7 @@ async function loadLinks(): Promise<LinkEntry[]> {
     }
   }))
 
-  assertUnique(loaded, ({ entry }) => entry.feedlyId, ({ source }) => source)
+  assertUnique(loaded, ({ entry }) => entry.source === 'Bluesky' ? `Bluesky:${entry.blueskyUri}` : `Feedly:${entry.feedlyId}`, ({ source }) => source)
   assertUnique(loaded, ({ entry }) => entry.url, ({ source }) => source)
   assertUnique(loaded, ({ entry }) => entry.targetUrl, ({ source }) => source)
   return loaded.map(({ entry }) => entry).sort((a, b) => {

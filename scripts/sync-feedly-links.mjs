@@ -103,8 +103,8 @@ function slugify(value) {
   return value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 64).replace(/-+$/g, '') || 'link'
 }
 
-export function stableLinkSlug(title, feedlyId) {
-  const suffix = createHash('sha256').update(feedlyId).digest('hex').slice(0, 10)
+export function stableLinkSlug(title, id) {
+  const suffix = createHash('sha256').update(id).digest('hex').slice(0, 10)
   return `${slugify(title)}-${suffix}`
 }
 
@@ -172,7 +172,9 @@ export function linkMarkdown(link) {
     `targetUrl: ${quoteYaml(link.targetUrl)}`,
     ...(link.sourceTitle ? [`sourceTitle: ${quoteYaml(link.sourceTitle)}`] : []),
     ...(link.author ? [`author: ${quoteYaml(link.author)}`] : []),
-    `feedlyId: ${quoteYaml(link.feedlyId)}`,
+    ...(link.source === 'Bluesky'
+      ? ['source: Bluesky', `blueskyUri: ${quoteYaml(link.blueskyUri)}`]
+      : [`feedlyId: ${quoteYaml(link.feedlyId)}`]),
     ...(link.feedlyUrl ? [`feedlyUrl: ${quoteYaml(link.feedlyUrl)}`] : []),
     `tags: ${JSON.stringify(link.tags)}`,
     ...(link.mock ? ['mock: true'] : []),

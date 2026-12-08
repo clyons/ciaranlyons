@@ -1,5 +1,5 @@
 ---
-import type { LinkEntry } from '../lib/content'
+import { linkSourceLabel, type LinkEntry } from '../lib/content'
 import { formatDate } from '../lib/dates'
 import { destinationLinkRel } from '../lib/link-destinations'
 
@@ -13,7 +13,7 @@ const { links } = Astro.props
 <div class="link-list">
   {links.map((entry) => {
     const hostname = new URL(entry.targetUrl).hostname.replace(/^www\./, '')
-    const attribution = [entry.sourceTitle ?? hostname, entry.author].filter(Boolean).join(' · ')
+    const attribution = [linkSourceLabel(entry), entry.author].filter(Boolean).join(' · ')
     return (
       <article class="link-row" data-link-row>
         <div class="link-row__date">

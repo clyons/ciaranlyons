@@ -12,6 +12,13 @@ import BaseLayout from '../layouts/BaseLayout.astro'
       <input class="search-input" id="site-search" name="q" type="search" placeholder="Search the site" autocomplete="off" />
       <input id="search-type" name="type" type="hidden" disabled />
       <button class="search-button" type="submit">Search</button>
+      <div class="search-source" id="search-source-control" hidden>
+        <label for="search-source">Source</label>
+        <select id="search-source" name="source">
+          <option value="">All sources</option>
+          <option value="Bluesky">Bluesky</option>
+        </select>
+      </div>
     </form>
     <noscript><p class="search-status">Search needs JavaScript. Browse Writing, Notes, Links, Projects, TILs, Found Quotes, or the RSS feed instead.</p></noscript>
     <h2 class="visually-hidden" id="search-results-heading">Search results</h2>
@@ -48,6 +55,8 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     const resultsPerPage = 12
     const input = document.querySelector<HTMLInputElement>('#site-search')
     const typeInput = document.querySelector<HTMLInputElement>('#search-type')
+    const sourceControl = document.querySelector<HTMLElement>('#search-source-control')
+    const sourceInput = document.querySelector<HTMLSelectElement>('#search-source')
     const results = document.querySelector<HTMLElement>('#search-results')
     const status = document.querySelector<HTMLElement>('#search-status')
     const retry = document.querySelector<HTMLButtonElement>('#search-retry')
@@ -63,6 +72,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     let handles: PagefindHandle[] = []
     let currentPage = 1
     let currentQuery = initialQuery
+    let searchRevision = 0
 
     if (input) input.value = initialQuery
     if (typeInput && typeFilter) {
@@ -70,12 +80,26 @@ import BaseLayout from '../layouts/BaseLayout.astro'
       typeInput.disabled = false
     }
 
+    function restoreSourceFilter(search: URLSearchParams) {
+      if (!sourceInput || !sourceControl || (typeFilter && typeFilter !== 'Link')) return
+      sourceInput.value = search.get('source') === 'Bluesky' ? 'Bluesky' : ''
+      sourceControl.hidden = false
+    }
+
+    restoreSourceFilter(parameters)
+
     function setStatus(message: string) {
       if (status) status.textContent = message
     }
 
     function searchOptions() {
-      return typeFilter ? { filters: { type: typeFilter } } : undefined
+      const filters: Record<string, string> = {}
+      if (typeFilter) filters.type = typeFilter
+      if (sourceInput?.value) {
+        filters.type = 'Link'
+        filters.source = sourceInput.value
+      }
+      return { filters }
     }
 
     function updateUrl(query: string) {
@@ -83,16 +107,20 @@ import BaseLayout from '../layouts/BaseLayout.astro'
       if (query.trim()) url.searchParams.set('q', query.trim())
       else url.searchParams.delete('q')
       if (typeFilter) url.searchParams.set('type', typeFilter)
+      if (sourceInput?.value) url.searchParams.set('source', sourceInput.value)
+      else if (sourceControl && !sourceControl.hidden) url.searchParams.delete('source')
       window.history.replaceState({}, '', url)
     }
 
     async function renderPage(page: number) {
       if (!results) return
+      const revision = searchRevision
       const totalPages = Math.max(1, Math.ceil(handles.length / resultsPerPage))
       currentPage = Math.min(Math.max(page, 1), totalPages)
       const start = (currentPage - 1) * resultsPerPage
       results.setAttribute('aria-busy', 'true')
       const items = await Promise.all(handles.slice(start, start + resultsPerPage).map((result) => result.data()))
+      if (revision !== searchRevision) return
 
       results.replaceChildren(...items.map((item) => {
         const link = document.createElement('a')
@@ -117,7 +145,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
         return link
       }))
 
-      const scope = typeFilter ? `${typeFilter} ` : ''
+      const scope = sourceInput?.value ? `${sourceInput.value} Link ` : typeFilter ? `${typeFilter} ` : ''
       setStatus(currentQuery.trim()
         ? `${handles.length} ${scope}${handles.length === 1 ? 'result' : 'results'} for “${currentQuery.trim()}”.`
         : `Showing ${items.length} of ${handles.length} indexed ${scope}${handles.length === 1 ? 'item' : 'items'}.`)
@@ -132,12 +160,13 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 
     async function runSearch(query: string, debounced = false) {
       if (!pagefind) return
+      const revision = ++searchRevision
       currentQuery = query
       setStatus('Searching…')
       const response = debounced
         ? await pagefind.debouncedSearch(query.trim() || null, searchOptions(), 220)
         : await pagefind.search(query.trim() || null, searchOptions())
-      if (!response) return
+      if (!response || revision !== searchRevision) return
       handles = response.results
       await renderPage(1)
     }
@@ -164,6 +193,11 @@ import BaseLayout from '../layouts/BaseLayout.astro'
       void runSearch(input.value, true)
     })
     input?.addEventListener('focus', () => { void pagefind?.init() })
+    sourceInput?.addEventListener('change', () => {
+      const query = input?.value ?? ''
+      updateUrl(query)
+      void runSearch(query)
+    })
     form?.addEventListener('submit', (event) => {
       event.preventDefault()
       const query = input?.value ?? ''
@@ -174,10 +208,29 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     next?.addEventListener('click', () => { void renderPage(currentPage + 1) })
     retry?.addEventListener('click', loadIndex)
     window.addEventListener('popstate', () => {
-      const query = new URLSearchParams(window.location.search).get('q') ?? ''
+      const search = new URLSearchParams(window.location.search)
+      const query = search.get('q') ?? ''
       if (input) input.value = query
+      restoreSourceFilter(search)
       void runSearch(query)
     })
     void loadIndex()
   </script>
 </BaseLayout>
+
+<style>
+  .search-source {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .search-source select {
+    min-height: 44px;
+    margin-inline-start: 0.5rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--hairline);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+</style>

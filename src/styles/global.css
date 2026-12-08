@@ -917,6 +917,11 @@ img {
   margin-block: 9px 12px;
 }
 
+.link-row h2,
+.search-result h3 {
+  overflow-wrap: anywhere;
+}
+
 .link-row h2 a {
   text-decoration: none;
 }
