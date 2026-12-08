@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../../../../layouts/BaseLayout.astro'
 import ArchiveBreadcrumb from '../../../../../components/ArchiveBreadcrumb.astro'
-import { getLinks } from '../../../../../lib/content'
+import { getLinks, linkSourceLabel } from '../../../../../lib/content'
 import { formatDate } from '../../../../../lib/dates'
 import { destinationLinkRel } from '../../../../../lib/link-destinations'
 
@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props
 const hostname = new URL(entry.targetUrl).hostname.replace(/^www\./, '')
-const source = entry.sourceTitle ?? hostname
+const source = linkSourceLabel(entry)
 ---
 
 <BaseLayout
@@ -46,7 +46,7 @@ const source = entry.sourceTitle ?? hostname
     </a>
     {entry.body && <div class="prose link-commentary" set:html={entry.html} />}
     <footer class="link-detail__footer">
-      <p class="meta">Saved from Feedly{entry.tags.length ? ` · ${entry.tags.join(' · ')}` : ''}</p>
+      <p class="meta">Saved from {entry.source}{entry.tags.length ? ` · ${entry.tags.join(' · ')}` : ''}</p>
       {entry.publishedAt && <p class="meta">Originally published <time datetime={entry.publishedAt}>{formatDate(entry.publishedAt, { month: 'long', day: 'numeric', year: 'numeric' })}</time></p>}
     </footer>
   </article>

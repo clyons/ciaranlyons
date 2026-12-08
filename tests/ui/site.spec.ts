@@ -695,9 +695,6 @@ test('links keep bounded archive navigation and canonical outbound context', asy
   await page.goto('/links/')
 
   await expect(page.getByRole('article')).toHaveCount(50)
-  const entry = page.getByRole('article').filter({ hasText: 'Markdown Now Has a Uniform Type Identifer' })
-  await expect(entry.getByRole('link', { name: 'Notes & details' })).toHaveAttribute('href', '/links/2026/08/05/markdown-now-has-a-uniform-type-identifer-uti-in-apple-s-version-8741ac4466/')
-  await expect(entry.getByRole('link', { name: /Read at developer\.apple\.com/ })).toHaveAttribute('href', 'https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/markdown')
   await expect(page.getByRole('link', { name: 'Next Links page, page 2' })).toHaveAttribute('href', '/links/page/2/')
 
   await page.getByRole('link', { name: 'Next Links page, page 2' }).click()
@@ -705,15 +702,45 @@ test('links keep bounded archive navigation and canonical outbound context', asy
   await expect(page.getByRole('article')).toHaveCount(50)
   await expect(page.getByRole('link', { name: 'Previous Links page, page 1' })).toHaveAttribute('href', '/links/')
 
+  await page.goto('/links/2026/08/05/')
+  const entry = page.getByRole('article').filter({ hasText: 'Markdown Now Has a Uniform Type Identifer' })
+  await expect(entry.getByRole('link', { name: 'Notes & details' })).toHaveAttribute('href', '/links/2026/08/05/markdown-now-has-a-uniform-type-identifer-uti-in-apple-s-version-8741ac4466/')
+  await expect(entry.getByRole('link', { name: /Read at developer\.apple\.com/ })).toHaveAttribute('href', 'https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/markdown')
+
   await page.goto('/links/2026/08/05/markdown-now-has-a-uniform-type-identifer-uti-in-apple-s-version-8741ac4466/')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://ciaranlyons.com/links/2026/08/05/markdown-now-has-a-uniform-type-identifer-uti-in-apple-s-version-8741ac4466/')
   await expect(page.getByRole('link', { name: /Read the original/ })).toHaveAttribute('href', 'https://developer.apple.com/documentation/uniformtypeidentifiers/uttype-swift.struct/markdown')
+  await expect(page.getByText(/^Saved from Feedly/)).toBeVisible()
+})
+
+test('Bluesky saves retain provenance and the original post across Links and search', async ({ page }) => {
+  const archiveUrl = '/links/2026/12/07/bluesky-c7205128a4/'
+  const postUrl = 'https://bsky.app/profile/did:plc:gq4fo3u6tqzzdkjlwzpb23tj/post/3n43r6lhyis2l'
+  const title = /Today I discovered @brightsaver/
+
+  await page.goto('/links/')
+  const entry = page.getByRole('article').filter({ has: page.getByRole('heading', { name: title }) })
+  await expect(entry.getByText('Bluesky · dame @dame.is')).toBeVisible()
+  await expect(entry.getByRole('link', { name: /Read at bsky\.app/ })).toHaveAttribute('href', postUrl)
+  await entry.getByRole('link', { name: 'Notes & details' }).click()
+  await expect(page).toHaveURL(archiveUrl)
+  await expect(page.getByText('Saved from Bluesky')).toBeVisible()
+  await expect(page.getByRole('link', { name: /Read the original/ })).toHaveAttribute('href', postUrl)
+
+  await page.goto('/search/?type=Link&q=brightsaver')
+  await page.getByLabel('Source', { exact: true }).selectOption('Bluesky')
+  await expect(page).toHaveURL(/source=Bluesky/)
+  await expect(page.locator('#search-status')).toContainText('Bluesky Link result')
+  await expect(page.locator('#search-results').getByRole('link', { name: title })).toHaveAttribute('href', archiveUrl)
+  await page.reload()
+  await expect(page.getByLabel('Source', { exact: true })).toHaveValue('Bluesky')
+  await expect(page.locator('#search-status')).toContainText('Bluesky Link result')
 })
 
 test('Link-filtered Pagefind search preserves query state and returns bounded results', async ({ page }) => {
-  await page.goto('/search/?type=Link&q=Markdown')
+  await page.goto('/search/?type=Link&q=uniform+type+identifer')
   const results = page.locator('#search-results .search-result')
-  await expect(results.first()).toContainText('Markdown Now Has a Uniform Type Identifer')
+  await expect(results.filter({ hasText: 'Markdown Now Has a Uniform Type Identifer' })).toBeVisible()
   expect(await results.count()).toBeLessThanOrEqual(12)
   expect(await results.count()).toBeGreaterThan(0)
   await expect(page.locator('#search-status')).toContainText('Link result')

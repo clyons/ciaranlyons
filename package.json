@@ -19,6 +19,7 @@
     "test:ui:update": "playwright test --update-snapshots",
     "notes:sync": "node scripts/sync-bsky-notes.mjs",
     "links:sync": "node scripts/sync-feedly-links.mjs",
+    "links:sync-bluesky": "node scripts/sync-bluesky-links.mjs",
     "links:audit": "node scripts/audit-link-destinations.mjs",
     "links:annotate": "node scripts/annotate-link-destinations.mjs",
     "links:enrich": "node scripts/enrich-links.mjs",
