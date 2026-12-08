@@ -1,0 +1,4 @@
+{
+  "setup": "npm ci --ignore-scripts",
+  "copy": [".env.*"]
+}
